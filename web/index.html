@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Portal - Mini Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <strong>Data<span>Portal</span></strong>
+    <div><a href="#ringkasan">Ringkasan</a><a href="#data">Data</a><a href="#alur">Alur</a><a href="#tim">Tim</a></div>
+  </nav>
+
+  <header>
+    <p class="eyebrow">Mini Project Workshop Sistem Operasi dan Jaringan</p>
+    <h1>
+      <span class="word">End-to-End</span> <span class="word">Automated</span>
+      <span class="word grad">Data Pipeline</span>
+    </h1>
+    <p class="typing">Data kami <span id="typed">ditarik otomatis.</span></p>
+    <p id="mode" class="badge">Memuat data...</p>
+  </header>
+
+  <main>
+    <section id="ringkasan">
+      <h2>Ringkasan Sistem</h2>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section id="data">
+      <h2>Visualisasi Data</h2>
+      <div class="two">
+        <div class="panel"><h3>Data dari API publik</h3><div id="api"></div></div>
+        <div class="panel"><h3>Status HTTP dari log Apache</h3><div id="log"></div></div>
+      </div>
+    </section>
+
+    <section id="alur">
+      <h2>Alur Pipeline</h2>
+      <ol class="flow">
+        <li><b>Ingestion</b>Cek jaringan, tarik API dan log</li>
+        <li><b>Cleaning</b>Olah jadi CSV dengan Linux pipeline</li>
+        <li><b>Cron &amp; Backup</b>Jadwal, log, hak akses, cadangan</li>
+        <li><b>Apache</b>Tampilkan di web server</li>
+        <li><b>Git Hook</b>Update web otomatis saat push</li>
+      </ol>
+    </section>
+
+    <section id="tim">
+      <h2>Tim Kami</h2>
+      <div class="cards">
+        <div class="card"><b>Nama Anggota 1</b><small>Data Engineer</small></div>
+        <div class="card"><b>Nama Anggota 2</b><small>SysAdmin</small></div>
+        <div class="card"><b>Nama Anggota 3</b><small>DevOps</small></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Politeknik Elektronika Negeri Surabaya</footer>
+  <script src="script.js"></script>
+</body>
+</html>
