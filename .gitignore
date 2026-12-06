@@ -1,0 +1,7 @@
+# Abaikan data hasil pipeline, log, dan arsip backup
+/data/
+web/data/*.csv
+logs/
+*.log
+*.tar.gz
+.DS_Store
