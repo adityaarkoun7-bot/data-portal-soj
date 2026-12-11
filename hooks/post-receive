@@ -1,11 +1,36 @@
-#!/bin/bash
-# Pasang di: <repo-bare>/hooks/post-receive lalu: chmod +x post-receive
-TUJUAN="${TUJUAN:-/var/www/html}"
+#!/usr/bin/env bash
+# ==============================================================================
+# hooks/post-receive — Git Hook Bare Repo untuk Auto-Deploy via `git push`
+# Pasang di server Linux:
+#   sudo git init --bare -b main /srv/portal.git
+#   sudo cp hooks/post-receive /srv/portal.git/hooks/post-receive
+#   sudo chmod +x /srv/portal.git/hooks/post-receive
+# ==============================================================================
+set -euo pipefail
+
+APP_DIR="${APP_DIR:-/opt/data-portal}"
+WEB_OUT="${WEB_OUT:-/var/www/html}"
 
 while read -r lama baru ref; do
-  if [ "$ref" = "refs/heads/main" ]; then
-    git archive "$baru" web | tar -x --strip-components=1 -C "$TUJUAN" \
-      && echo "Deploy berhasil ke $TUJUAN" \
-      || echo "Deploy GAGAL, cek hak akses folder $TUJUAN"
+  if [ "${ref}" = "refs/heads/main" ]; then
+    NOW="$(date '+%Y-%m-%d %H:%M:%S')"
+    mkdir -p "${APP_DIR}" "${APP_DIR}/logs" "${WEB_OUT}"
+
+    echo "[${NOW}] [post-receive] Deploy commit ${baru:0:7} ke ${APP_DIR}..."
+    git archive "${baru}" | tar -x -C "${APP_DIR}"
+    chmod +x "${APP_DIR}"/scripts/*.sh 2>/dev/null || true
+
+    # Jalankan ulang pipeline data jika script sudah tersedia
+    if [ -x "${APP_DIR}/scripts/run_pipeline.sh" ]; then
+      echo "[${NOW}] [post-receive] Menjalankan ulang pipeline..."
+      "${APP_DIR}/scripts/run_pipeline.sh" >> "${APP_DIR}/logs/deploy.log" 2>&1 || true
+    fi
+
+    # Generate ulang dashboard HTML via Bash script ke Web Server
+    if [ -x "${APP_DIR}/scripts/generate_web.sh" ]; then
+      WEB_OUT="${WEB_OUT}" "${APP_DIR}/scripts/generate_web.sh" \
+        && echo "[${NOW}] [post-receive] Deploy & generate HTML berhasil ke ${WEB_OUT}" | tee -a "${APP_DIR}/logs/deploy.log" \
+        || echo "[${NOW}] [post-receive] GAGAL generate HTML, cek izin folder ${WEB_OUT}" >&2
+    fi
   fi
 done

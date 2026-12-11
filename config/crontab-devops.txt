@@ -1,0 +1,3 @@
+# Tambahkan ke crontab user pipeline (sudo crontab -u pipeline -e).
+# Tiap 5 menit ambil update main dari GitHub. Kalau ada perubahan, hook post-merge jalan.
+*/5 * * * * cd /opt/pipeline/data-portal-soj && git pull -q --ff-only origin main
