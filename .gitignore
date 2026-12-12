@@ -5,3 +5,6 @@ logs/
 *.log
 *.tar.gz
 .DS_Store
+
+# Temporary pipeline files
+*.tmp
