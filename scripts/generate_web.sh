@@ -17,7 +17,8 @@ LOG_DIR="${LOG_DIR:-${REPO_DIR}/logs}"
 # 1. Variabel DATA_DIR jika diisi manual
 # 2. Folder data/clean/latest (konvensi Data Engineer)
 # 3. Folder tanggal terbaru data/clean/YYYY-MM-DD/
-# 4. Fallback ke ${WEB_OUT}/data atau ${REPO_DIR}/web/data
+# 4. Folder data/latest/processed (hasil data_engineer_pipeline.sh)
+# 5. Fallback ke ${WEB_OUT}/data atau ${REPO_DIR}/web/data
 resolve_data_dir() {
   if [ -n "${DATA_DIR:-}" ] && [ -d "${DATA_DIR}" ]; then
     echo "${DATA_DIR}"
@@ -34,6 +35,11 @@ resolve_data_dir() {
       echo "${newest}"
       return
     fi
+  fi
+  # Struktur Data Engineer: data/YYYY-MM-DD/processed/, dengan link data/latest
+  if [ -d "${REPO_DIR}/data/latest/processed" ]; then
+    echo "${REPO_DIR}/data/latest/processed"
+    return
   fi
   if [ -d "${WEB_OUT}/data" ]; then
     echo "${WEB_OUT}/data"
@@ -53,6 +59,44 @@ if [ ! -f "${TEMPLATE_FILE}" ]; then
 fi
 
 mkdir -p "${WEB_OUT}/data" "${WEB_OUT}/assets" "${LOG_DIR}"
+
+# Adapter format Data Engineer:
+# data_engineer_pipeline.sh menghasilkan summary_latest.csv
+# (kolom: source,metric,count,mean,minimum,maximum). Web butuh CSV dua kolom,
+# jadi api.csv dan log.csv dibuat dari ringkasan itu jika belum ada.
+SUMMARY_SRC="${DATA_SRC}/summary_latest.csv"
+if [ -s "${SUMMARY_SRC}" ] && [ -w "${DATA_SRC}" ]; then
+  if [ ! -s "${DATA_SRC}/api.csv" ]; then
+    awk -F',' '
+      BEGIN {
+        print "label,nilai"
+        nama["pm2_5"] = "PM2.5 (µg/m³)"; nama["pm10"] = "PM10 (µg/m³)"
+        nama["us_aqi"] = "AQI (standar AS)"; nama["european_aqi"] = "AQI (standar Eropa)"
+      }
+      { gsub(/\r/, "") }
+      $1 == "air_quality" && $4 != "" {
+        label = ($2 in nama) ? nama[$2] : $2
+        printf "%s,%.1f\n", label, $4
+      }
+    ' "${SUMMARY_SRC}" > "${DATA_SRC}/api.csv"
+  fi
+  if [ ! -s "${DATA_SRC}/log.csv" ]; then
+    awk -F',' '
+      BEGIN { print "status,jumlah" }
+      { gsub(/\r/, "") }
+      $1 == "web_access" && $2 ~ /^status_/ { sub(/^status_/, "", $2); print $2 "," $3 }
+    ' "${SUMMARY_SRC}" > "${DATA_SRC}/log.csv"
+  fi
+fi
+
+# status.csv ditulis run_pipeline.sh (SysAdmin). Jika belum ada di DATA_SRC,
+# pakai yang paling baru dari folder data lain.
+if [ ! -s "${DATA_SRC}/status.csv" ] && [ -w "${DATA_SRC}" ]; then
+  STATUS_FOUND="$(ls -t "${REPO_DIR}"/data/*/processed/status.csv "${REPO_DIR}"/data/clean/*/status.csv 2>/dev/null | head -n 1 || true)"
+  if [ -n "${STATUS_FOUND}" ] && [ "${STATUS_FOUND}" != "${DATA_SRC}/status.csv" ]; then
+    cp "${STATUS_FOUND}" "${DATA_SRC}/status.csv"
+  fi
+fi
 
 # Salin CSV asli dari DATA_SRC ke WEB_OUT/data agar bisa diunduh lewat Web Server
 copy_csv_if_exists() {
@@ -269,7 +313,7 @@ EOF
 }
 
 : > "${DOWNLOADS_FILE}"
-write_dl_card "api.csv"    "Dataset Kualitas Udara"    "Hasil cleaning API publik (PM2.5, PM10, NO₂, O₃, AQI)" "${API_LIVE}"
+write_dl_card "api.csv"    "Dataset Kualitas Udara"    "Rata-rata PM2.5, PM10, dan AQI Surabaya dari Open-Meteo" "${API_LIVE}"
 write_dl_card "log.csv"    "Dataset Log Apache"        "Rekap kode status HTTP dari access.log Web Server lokal" "${LOG_LIVE}"
 write_dl_card "status.csv" "Status Kesehatan Pipeline" "Ringkasan konektivitas, waktu eksekusi, CPU &amp; backup" "${STATUS_LIVE}"
 
