@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # Menjalankan pipeline Data Engineer, mencatat log eksekusi dan resource,
 # menulis status pipeline, lalu memperbarui halaman web di Apache.
 set -uo pipefail
