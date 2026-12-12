@@ -1,0 +1,6 @@
+# Jalankan pipeline tiap jam (data, log, resource, web)
+0 * * * *   /home/user/data-portal-soj/scripts/run_pipeline.sh
+# Backup otomatis tiap malam
+30 23 * * * /home/user/data-portal-soj/scripts/backup.sh
+# Ambil update dari GitHub tiap 5 menit (memicu hook post-merge)
+*/5 * * * * cd /home/user/data-portal-soj && git pull -q --ff-only origin main
