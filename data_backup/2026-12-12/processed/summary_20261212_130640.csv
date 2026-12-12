@@ -1,8 +1,0 @@
-source,metric,count,mean,minimum,maximum
-air_quality,pm2_5,24,40.30,14.50,70.10
-air_quality,pm10,24,41.18,14.70,71.20
-air_quality,us_aqi,24,141.12,113.00,155.00
-air_quality,european_aqi,24,57.25,39.00,78.00
-web_access,total_requests,3,,,
-web_access,status_200,2,,,
-web_access,status_404,1,,,

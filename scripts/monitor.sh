@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-LOG_FILE="/home/vboxuser/data-portal-soj/logs/system_monitor.log"
+LOG_FILE="$(cd "$(dirname "$0")/.." && pwd)/logs/system_monitor.log"
 mkdir -p "$(dirname "$LOG_FILE")"
 
 CPU=$(top -bn1 | grep "Cpu(s)" | awk '{print $2}')

@@ -8,3 +8,6 @@ logs/
 
 # Temporary pipeline files
 *.tmp
+data_backup/
+samples_backup/
+backups/
