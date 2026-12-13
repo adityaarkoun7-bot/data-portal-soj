@@ -37,7 +37,7 @@ if [[ -d "$PROCESSED" ]]; then
 
     # 2. Status kesehatan pipeline untuk web
     BACKUP_TERAKHIR="$(ls -t "$PROJECT_DIR"/backups/*.tar.gz 2>/dev/null | head -n 1 | xargs -r basename)"
-    if curl -s -o /dev/null --max-time 5 https://air-quality-api.open-meteo.com; then
+    if curl -4 -s -o /dev/null --connect-timeout 10 --max-time 20 "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=-7.2575&longitude=112.7521&current=pm2_5"; then
         KONEKSI="Online"
     else
         KONEKSI="Offline"
