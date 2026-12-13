@@ -454,7 +454,11 @@ SUMMARY_TMP="${SUMMARY_CSV}.tmp"
         "pm2_5:2" \
         "pm10:3" \
         "us_aqi:4" \
-        "european_aqi:5"
+        "european_aqi:5" \
+        "carbon_monoxide:6" \
+        "nitrogen_dioxide:7" \
+        "sulphur_dioxide:8" \
+        "ozone:9"
 
 
     do
