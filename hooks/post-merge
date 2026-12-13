@@ -1,0 +1,14 @@
+#!/bin/bash
+# TAHAP 5 - Git Hook
+# Dijalankan Git otomatis setelah `git pull` / `git merge` berhasil.
+# Kalau yang diperbarui branch main, pipeline dijalankan ulang dan web diperbarui.
+cabang=$(git rev-parse --abbrev-ref HEAD)
+[ "$cabang" = "main" ] || exit 0
+
+echo "[post-merge] main diperbarui, menjalankan ulang pipeline..."
+if [ -x scripts/run_pipeline.sh ]; then
+  ./scripts/run_pipeline.sh && echo "[post-merge] Selesai" \
+    || echo "[post-merge] Pipeline GAGAL, cek logs/pipeline.log"
+else
+  ./scripts/generate_web.sh
+fi
