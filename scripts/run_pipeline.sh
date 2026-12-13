@@ -43,7 +43,7 @@ if [[ -d "$PROCESSED" ]]; then
         KONEKSI="Offline"
     fi
     CPU="$(LC_ALL=C top -bn2 -d0.5 | grep 'Cpu(s)' | tail -n 1 | awk -F',' '{for (i=1;i<=NF;i++) if ($i ~ /id/) {gsub(/[^0-9.]/, "", $i); printf "%.1f%%", 100-$i}}')"
-        RAM="$(free -m | awk '/Mem:\ {print $3 "/" $2 " MB"}')"
+        RAM="$(free -m | awk '/Mem:/ {print $3 "/" $2 " MB"}')"
     {
         echo "kunci,nilai"
         echo "Status pipeline,$HASIL"
