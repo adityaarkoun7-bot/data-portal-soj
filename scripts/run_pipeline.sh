@@ -37,9 +37,20 @@ if [[ -d "$PROCESSED" ]]; then
 
     # 2. Status kesehatan pipeline untuk web
     BACKUP_TERAKHIR="$(ls -t "$PROJECT_DIR"/backups/*.tar.gz 2>/dev/null | head -n 1 | xargs -r basename)"
+    if curl -s -o /dev/null --max-time 5 https://air-quality-api.open-meteo.com; then
+        KONEKSI="Online"
+    else
+        KONEKSI="Offline"
+    fi
+    CPU="$(LC_ALL=C top -bn2 -d0.5 | grep 'Cpu(s)' | tail -n 1 | awk -F',' '{for (i=1;i<=NF;i++) if ($i ~ /id/) {gsub(/[^0-9.]/, "", $i); printf "%.1f%%", 100-$i}}')"
+        RAM="$(free -m | awk '/Mem:\ {print $3 "/" $2 " MB"}')"
     {
         echo "kunci,nilai"
         echo "Status pipeline,$HASIL"
+        echo "Koneksi API,$KONEKSI"
+        echo "Waktu eksekusi,${SECONDS} detik"
+        echo "Pemakaian CPU,${CPU:-tidak terbaca}"
+        echo "Pemakaian RAM,${RAM:-tidak terbaca}"
         echo "Update terakhir,$(date '+%Y-%m-%d %H:%M:%S')"
         echo "Backup terakhir,${BACKUP_TERAKHIR:-Belum ada}"
     } > "$PROCESSED/status.csv"
