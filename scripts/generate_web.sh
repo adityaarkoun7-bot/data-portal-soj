@@ -66,27 +66,26 @@ mkdir -p "${WEB_OUT}/data" "${WEB_OUT}/assets" "${LOG_DIR}"
 # jadi api.csv dan log.csv dibuat dari ringkasan itu jika belum ada.
 SUMMARY_SRC="${DATA_SRC}/summary_latest.csv"
 if [ -s "${SUMMARY_SRC}" ] && [ -w "${DATA_SRC}" ]; then
-  if [ ! -s "${DATA_SRC}/api.csv" ]; then
     awk -F',' '
       BEGIN {
         print "label,nilai"
         nama["pm2_5"] = "PM2.5 (µg/m³)"; nama["pm10"] = "PM10 (µg/m³)"
         nama["us_aqi"] = "AQI (standar AS)"; nama["european_aqi"] = "AQI (standar Eropa)"
+        nama["carbon_monoxide"] = "CO (mg/m³)"; nama["nitrogen_dioxide"] = "NO₂ (µg/m³)"
+        nama["sulphur_dioxide"] = "SO₂ (µg/m³)"; nama["ozone"] = "O₃ (µg/m³)"
       }
       { gsub(/\r/, "") }
       $1 == "air_quality" && $4 != "" {
         label = ($2 in nama) ? nama[$2] : $2
-        printf "%s,%.1f\n", label, $4
+        nilai = $4; if ($2 == "carbon_monoxide") nilai = nilai / 1000
+        printf "%s,%.1f\n", label, nilai
       }
     ' "${SUMMARY_SRC}" > "${DATA_SRC}/api.csv"
-  fi
-  if [ ! -s "${DATA_SRC}/log.csv" ]; then
     awk -F',' '
       BEGIN { print "status,jumlah" }
       { gsub(/\r/, "") }
       $1 == "web_access" && $2 ~ /^status_/ { sub(/^status_/, "", $2); print $2 "," $3 }
     ' "${SUMMARY_SRC}" > "${DATA_SRC}/log.csv"
-  fi
 fi
 
 # status.csv ditulis run_pipeline.sh (SysAdmin). Jika belum ada di DATA_SRC,
@@ -313,7 +312,7 @@ EOF
 }
 
 : > "${DOWNLOADS_FILE}"
-write_dl_card "api.csv"    "Dataset Kualitas Udara"    "Rata-rata PM2.5, PM10, dan AQI Surabaya dari Open-Meteo" "${API_LIVE}"
+write_dl_card "api.csv"    "Dataset Kualitas Udara"    "Rata-rata polutan udara dan AQI Surabaya dari Open-Meteo" "${API_LIVE}"
 write_dl_card "log.csv"    "Dataset Log Apache"        "Rekap kode status HTTP dari access.log Web Server lokal" "${LOG_LIVE}"
 write_dl_card "status.csv" "Status Kesehatan Pipeline" "Ringkasan konektivitas, waktu eksekusi, CPU &amp; backup" "${STATUS_LIVE}"
 
